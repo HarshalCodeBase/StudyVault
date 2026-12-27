@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Timetable · StudyVault{% endblock %}
+{% block page_heading %}Timetable Manager{% endblock %}
+
+{% block content %}
+<section class="panel highlight">
+  <div class="panel-head">
+    <h2>Current Day · {{ today_name }}</h2>
+  </div>
+  {% if current_classes %}
+    <ul class="list">
+      {% for c in current_classes %}
+        <li>
+          <div>
+            <strong>{{ c.subject }}</strong>
+            <span class="muted">Today</span>
+          </div>
+          <span class="pill">{{ c.time }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty">No classes for today.</p>
+  {% endif %}
+</section>
+
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-head"><h2>Weekly Schedule</h2></div>
+    <div class="timetable-grid">
+      {% for day in days %}
+        <div class="day-col {% if day == today_name %}is-today{% endif %}">
+          <h3>{{ day }}</h3>
+          {% if schedule[day] %}
+            {% for c in schedule[day] %}
+              <div class="class-slot">
+                <strong>{{ c.subject }}</strong>
+                <span>{{ c.time }}</span>
+                <form method="POST" action="{{ url_for('delete_timetable', entry_id=c.id) }}">
+                  <button type="submit" class="link-danger">Remove</button>
+                </form>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p class="muted tiny">Free</p>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel sticky-panel">
+    <div class="panel-head"><h2>Add Class</h2></div>
+    <form method="POST" class="stack-form">
+      <label>
+        Day
+        <select name="day" required>
+          {% for day in days %}
+            <option value="{{ day }}" {% if day == today_name %}selected{% endif %}>{{ day }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>
+        Subject
+        <input type="text" name="subject" required placeholder="e.g. Operating Systems">
+      </label>
+      <label>
+        Time
+        <input type="text" name="time" required placeholder="e.g. 10:00 AM - 11:00 AM">
+      </label>
+      <button type="submit" class="btn btn-primary">Add to Timetable</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

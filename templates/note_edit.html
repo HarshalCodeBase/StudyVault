@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Edit Note · StudyVault{% endblock %}
+{% block page_heading %}Edit Note{% endblock %}
+
+{% block content %}
+<section class="panel narrow">
+  <form method="POST" class="stack-form">
+    <label>
+      Subject
+      <input type="text" name="subject" required value="{{ note.subject }}">
+    </label>
+    <label>
+      Title
+      <input type="text" name="title" required value="{{ note.title }}">
+    </label>
+    <label>
+      Content
+      <textarea name="content" rows="14" required>{{ note.content }}</textarea>
+    </label>
+    <div class="row-actions">
+      <button type="submit" class="btn btn-primary">Update Note</button>
+      <a class="btn btn-ghost" href="{{ url_for('view_note', note_id=note.id) }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

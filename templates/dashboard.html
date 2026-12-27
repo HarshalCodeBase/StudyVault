@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · StudyVault{% endblock %}
+{% block page_heading %}Hello, {{ current_user.name.split()[0] }}{% endblock %}
+
+{% block content %}
+<section class="stat-row">
+  <article class="stat">
+    <span class="stat-label">Today's Classes</span>
+    <strong>{{ classes|length }}</strong>
+  </article>
+  <article class="stat">
+    <span class="stat-label">Pending Tasks</span>
+    <strong>{{ pending_tasks|length }}</strong>
+  </article>
+  <article class="stat">
+    <span class="stat-label">Today's Spend</span>
+    <strong>₹{{ '%.2f'|format(today_total) }}</strong>
+  </article>
+  <article class="stat">
+    <span class="stat-label">Attendance</span>
+    <strong>{% if overall_attendance is not none %}{{ overall_attendance }}%{% else %}—{% endif %}</strong>
+  </article>
+</section>
+
+{% if low_attendance %}
+  <div class="alert alert-warn">
+    <strong>Low attendance warning:</strong>
+    {% for item in low_attendance %}
+      {{ item.subject }} ({{ item.percent }}%){% if not loop.last %}, {% endif %}
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Today's Classes</h2>
+      <a href="{{ url_for('timetable') }}">Manage</a>
+    </div>
+    {% if classes %}
+      <ul class="list">
+        {% for c in classes %}
+          <li>
+            <div>
+              <strong>{{ c.subject }}</strong>
+              <span class="muted">{{ c.day }}</span>
+            </div>
+            <span class="pill">{{ c.time }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty">No classes scheduled for {{ today_name }}.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Pending Tasks</h2>
+      <a href="{{ url_for('tasks') }}">View all</a>
+    </div>
+    {% if pending_tasks %}
+      <ul class="list">
+        {% for t in pending_tasks %}
+          <li>
+            <div>
+              <strong>{{ t.task }}</strong>
+              <span class="muted">Due {{ t.deadline }}</span>
+            </div>
+            <span class="pill pill-warn">Pending</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty">No pending tasks. Nice work.</p>
+    {% endif %}
+  </section>
+</div>
+
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Today's Expenses</h2>
+      <a href="{{ url_for('expenses') }}">Add</a>
+    </div>
+    <p class="metric">₹{{ '%.2f'|format(today_total) }} <span class="muted">today · ₹{{ '%.2f'|format(month_total) }} this month</span></p>
+    {% if today_expenses %}
+      <ul class="list">
+        {% for e in today_expenses %}
+          <li>
+            <div>
+              <strong>{{ e.item }}</strong>
+              <span class="muted">{{ e.category }}</span>
+            </div>
+            <span>₹{{ '%.2f'|format(e.amount) }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty">No expenses recorded today.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Quick Snapshot</h2>
+      <a href="{{ url_for('notes') }}">Notes</a>
+    </div>
+    <ul class="list">
+      <li>
+        <div><strong>Saved Notes</strong><span class="muted">Subject-wise vault</span></div>
+        <span class="pill">{{ notes_count }}</span>
+      </li>
+      <li>
+        <div><strong>Overall Attendance</strong><span class="muted">Auto-calculated</span></div>
+        <span class="pill {% if overall_attendance is not none and overall_attendance < 75 %}pill-warn{% endif %}">
+          {% if overall_attendance is not none %}{{ overall_attendance }}%{% else %}N/A{% endif %}
+        </span>
+      </li>
+    </ul>
+  </section>
+</div>
+{% endblock %}

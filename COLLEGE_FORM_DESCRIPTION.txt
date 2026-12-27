@@ -1,0 +1,17 @@
+Project Title: StudyVault - All-in-One Student Dashboard
+
+StudyVault is a secure student web app that brings notes, timetable, tasks, expenses and attendance into one dashboard. Students no longer need multiple apps for daily academic work. After signup/login, each student can manage personal data privately through a Flask backend and SQLite database linked by user_id.
+
+Key Features:
+• Secure Signup/Login authentication
+• Personal dashboard for today's classes, tasks and expenses
+• Subject-wise Notes Vault (Create, Search, View, Edit, Delete)
+• Weekly Timetable Manager with current-day classes
+• Task Manager with deadlines and Pending/Completed status
+• Expense Tracker with automatic monthly total
+• Attendance Tracker with percentage and low-attendance warning
+
+Technology: HTML, CSS, JavaScript, Python Flask, SQLite
+
+Problem: Students waste time managing notes, deadlines, expenses and attendance across different tools.
+Solution: One permanent, account-based dashboard for complete student life management.

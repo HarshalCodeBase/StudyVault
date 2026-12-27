@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Notes Vault · StudyVault{% endblock %}
+{% block page_heading %}Notes Vault{% endblock %}
+
+{% block content %}
+<div class="grid-2 reverse-mobile">
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Your Notes</h2>
+      <span class="muted">{{ notes|length }} found</span>
+    </div>
+
+    <form method="GET" class="filter-bar">
+      <input type="search" name="q" value="{{ q }}" placeholder="Search title, content, subject...">
+      <select name="subject">
+        <option value="">All subjects</option>
+        {% for s in subjects %}
+          <option value="{{ s.subject }}" {% if subject_filter == s.subject %}selected{% endif %}>{{ s.subject }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-secondary">Search</button>
+    </form>
+
+    {% if notes %}
+      <div class="note-grid">
+        {% for note in notes %}
+          <article class="note-card">
+            <div class="note-meta">
+              <span class="pill">{{ note.subject }}</span>
+              <span class="muted">{{ note.date }}</span>
+            </div>
+            <h3><a href="{{ url_for('view_note', note_id=note.id) }}">{{ note.title }}</a></h3>
+            <p>{{ note.content[:140] }}{% if note.content|length > 140 %}...{% endif %}</p>
+            <div class="row-actions">
+              <a class="btn btn-ghost" href="{{ url_for('edit_note', note_id=note.id) }}">Edit</a>
+              <form method="POST" action="{{ url_for('delete_note', note_id=note.id) }}" onsubmit="return confirm('Delete this note?')">
+                <button type="submit" class="btn btn-danger">Delete</button>
+              </form>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty">No notes yet. Create your first subject note.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel sticky-panel">
+    <div class="panel-head"><h2>Create Note</h2></div>
+    <form method="POST" class="stack-form">
+      <label>
+        Subject
+        <input type="text" name="subject" required placeholder="e.g. Data Structures">
+      </label>
+      <label>
+        Title
+        <input type="text" name="title" required placeholder="Lecture / topic title">
+      </label>
+      <label>
+        Content
+        <textarea name="content" rows="10" required placeholder="Write your notes here..."></textarea>
+      </label>
+      <button type="submit" class="btn btn-primary">Save Note</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

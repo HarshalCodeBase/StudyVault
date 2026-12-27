@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Tasks · StudyVault{% endblock %}
+{% block page_heading %}Task Manager{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Your Tasks</h2>
+      <div class="filter-pills">
+        <a class="{% if status == 'all' %}active{% endif %}" href="{{ url_for('tasks', status='all') }}">All</a>
+        <a class="{% if status == 'Pending' %}active{% endif %}" href="{{ url_for('tasks', status='Pending') }}">Pending</a>
+        <a class="{% if status == 'Completed' %}active{% endif %}" href="{{ url_for('tasks', status='Completed') }}">Completed</a>
+      </div>
+    </div>
+
+    {% if tasks %}
+      <ul class="list task-list">
+        {% for t in tasks %}
+          <li class="{% if t.status == 'Completed' %}is-done{% endif %}">
+            <div>
+              <strong>{{ t.task }}</strong>
+              <span class="muted">Deadline: {{ t.deadline }}</span>
+            </div>
+            <div class="row-actions">
+              <span class="pill {% if t.status == 'Pending' %}pill-warn{% else %}pill-ok{% endif %}">{{ t.status }}</span>
+              <form method="POST" action="{{ url_for('toggle_task', task_id=t.id) }}">
+                <button type="submit" class="btn btn-ghost">
+                  {% if t.status == 'Pending' %}Mark Completed{% else %}Mark Pending{% endif %}
+                </button>
+              </form>
+              <form method="POST" action="{{ url_for('delete_task', task_id=t.id) }}" onsubmit="return confirm('Delete this task?')">
+                <button type="submit" class="btn btn-danger">Delete</button>
+              </form>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty">No tasks in this view.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel sticky-panel">
+    <div class="panel-head"><h2>Add Task</h2></div>
+    <form method="POST" class="stack-form">
+      <label>
+        Task
+        <input type="text" name="task" required placeholder="Assignment / revision / submission">
+      </label>
+      <label>
+        Deadline
+        <input type="date" name="deadline" required value="{{ today }}">
+      </label>
+      <button type="submit" class="btn btn-primary">Add Task</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

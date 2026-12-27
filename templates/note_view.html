@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ note.title }} · StudyVault{% endblock %}
+{% block page_heading %}{{ note.title }}{% endblock %}
+{% block top_actions %}
+  <div class="row-actions">
+    <a class="btn btn-secondary" href="{{ url_for('edit_note', note_id=note.id) }}">Edit</a>
+    <a class="btn btn-ghost" href="{{ url_for('notes') }}">Back</a>
+  </div>
+{% endblock %}
+
+{% block content %}
+<article class="panel note-detail">
+  <div class="note-meta">
+    <span class="pill">{{ note.subject }}</span>
+    <span class="muted">Updated {{ note.date }}</span>
+  </div>
+  <div class="note-body">{{ note.content }}</div>
+  <form method="POST" action="{{ url_for('delete_note', note_id=note.id) }}" onsubmit="return confirm('Delete this note?')">
+    <button type="submit" class="btn btn-danger">Delete Note</button>
+  </form>
+</article>
+{% endblock %}

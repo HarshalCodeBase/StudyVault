@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Sign Up · StudyVault{% endblock %}
+{% block body_class %}auth-body{% endblock %}
+{% block auth_content %}
+<section class="auth-hero">
+  <div class="auth-visual">
+    <div class="auth-visual-inner">
+      <p class="brand-hero">StudyVault</p>
+      <h2>Build your academic command center.</h2>
+      <p class="lead">One login. All subjects. Private data that never mixes with another student.</p>
+    </div>
+  </div>
+  <div class="auth-panel">
+    <h1>Create account</h1>
+    <p class="muted">Secure signup with hashed password storage.</p>
+    <form method="POST" class="stack-form">
+      <label>
+        Full Name
+        <input type="text" name="name" required placeholder="Your name">
+      </label>
+      <label>
+        Email
+        <input type="email" name="email" required placeholder="you@college.edu">
+      </label>
+      <label>
+        College
+        <input type="text" name="college" placeholder="College / University">
+      </label>
+      <label>
+        Password
+        <input type="password" name="password" required minlength="6" placeholder="At least 6 characters">
+      </label>
+      <label>
+        Confirm Password
+        <input type="password" name="confirm_password" required minlength="6" placeholder="Repeat password">
+      </label>
+      <button type="submit" class="btn btn-primary btn-block">Sign Up</button>
+    </form>
+    <p class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+  </div>
+</section>
+{% endblock %}

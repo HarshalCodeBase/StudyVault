@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Attendance · StudyVault{% endblock %}
+{% block page_heading %}Attendance Tracker{% endblock %}
+
+{% block content %}
+<section class="stat-row">
+  <article class="stat">
+    <span class="stat-label">Overall Attendance</span>
+    <strong class="{% if overall is not none and overall < 75 %}text-warn{% endif %}">
+      {% if overall is not none %}{{ overall }}%{% else %}—{% endif %}
+    </strong>
+  </article>
+  <article class="stat">
+    <span class="stat-label">Subjects Tracked</span>
+    <strong>{{ records|length }}</strong>
+  </article>
+  <article class="stat">
+    <span class="stat-label">Warning Threshold</span>
+    <strong>75%</strong>
+  </article>
+</section>
+
+{% if overall is not none and overall < 75 %}
+  <div class="alert alert-warn">
+    Overall attendance is below 75%. Attend more classes to stay safe.
+  </div>
+{% endif %}
+
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-head"><h2>Subject Attendance</h2></div>
+    {% if records %}
+      <ul class="list attendance-list">
+        {% for r in records %}
+          <li class="{% if r.low %}is-low{% endif %}">
+            <div>
+              <strong>{{ r.subject }}</strong>
+              <span class="muted">{{ r.present }} present / {{ r.total }} total</span>
+            </div>
+            <div class="attendance-actions">
+              <span class="pill {% if r.low %}pill-warn{% else %}pill-ok{% endif %}">{{ r.percent }}%</span>
+              <form method="POST">
+                <input type="hidden" name="record_id" value="{{ r.id }}">
+                <input type="hidden" name="action" value="present">
+                <button type="submit" class="btn btn-secondary">Present</button>
+              </form>
+              <form method="POST">
+                <input type="hidden" name="record_id" value="{{ r.id }}">
+                <input type="hidden" name="action" value="absent">
+                <button type="submit" class="btn btn-ghost">Absent</button>
+              </form>
+              <form method="POST">
+                <input type="hidden" name="record_id" value="{{ r.id }}">
+                <input type="hidden" name="action" value="reset">
+                <button type="submit" class="btn btn-ghost">Reset</button>
+              </form>
+              <form method="POST" action="{{ url_for('delete_attendance', record_id=r.id) }}" onsubmit="return confirm('Remove this subject?')">
+                <button type="submit" class="link-danger">Remove</button>
+              </form>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty">Add subjects to start tracking attendance percentage.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel sticky-panel">
+    <div class="panel-head"><h2>Add Subject</h2></div>
+    <form method="POST" class="stack-form">
+      <input type="hidden" name="action" value="add">
+      <label>
+        Subject Name
+        <input type="text" name="subject" required placeholder="e.g. Database Management">
+      </label>
+      <button type="submit" class="btn btn-primary">Add Subject</button>
+    </form>
+    <p class="help">Mark Present or Absent after each class. Percentage updates automatically.</p>
+  </section>
+</div>
+{% endblock %}
